@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <title>Bate-papo Node.js e Socket.IO</title>
+  </head>
+  <style>
+
+    /* Estilos gerais */
+body {
+  background-color: #f3f4f6;
+  font-family: Arial, Helvetica, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+/* Container principal */
+#container {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 20px;
+  width: 350px;
+  text-align: center;
+}
+
+/* Lista de mensagens */
+#mensagens {
+  list-style-type: none;
+  padding: 10px;
+  margin: 0;
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  text-align: left;
+  background-color: #fafafa;
+}
+
+/* Cada mensagem */
+#mensagens li {
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background-color: #e8f0fe;
+}
+
+/* Inputs e botão */
+input {
+  width: 90%;
+  padding: 8px;
+  margin-top: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 14px;
+}
+
+input:focus {
+  border-color: #4a90e2;
+}
+
+/* Botão */
+button {
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+button:hover {
+  background-color: #357abd;
+}
+
+/* Mensagem do sistema (opcional, se quiser diferenciar depois) */
+.sistema {
+  text-align: center;
+  color: #666;
+  background: none;
+  font-style: italic;
+}
+
+form{
+  display: flex;
+  width: 1000px;
+  
+}
+
+#container{
+align-items: center;
+justify-content: center;
+display: flex;
+flex-direction: column;
+
+}
+
+#mensagens {
+    list-style-type: none;
+    overflow-y: hidden;
+    padding: 0;
+    margin: 0;
+
+}
+    
+  </style>
+  <div id="container">
+    <body>
+      <ul id="mensagens"></ul>
+      <form>
+        <input id="nome" placeholder="Seu nome de usuário" autocomplete="off" minlength="2"/><br>
+        <input id="mensagem" placeholder="Sua mensagem" autocomplete="off" maxlength="100" /><br><br><button>Enviar</button>
+      </form>
+  </div>
+    <!-- Importa o script do Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      // Cria uma instância do Socket.IO
+      const socket = io();
+      // Seleciona o input do nome do usuário
+      const nomeInput = document.getElementById('nome');
+      // Seleciona o input da mensagem
+      const mensagemInput = document.getElementById('mensagem');
+      // Seleciona a lista de mensagens
+      const mensagens = document.getElementById('mensagens');
+
+      // Adiciona um evento de escuta para o envio do formulário
+      document.querySelector('form').addEventListener('submit', event => {
+        // Previne o envio padrão do formulário
+        event.preventDefault();
+        // Obtém o valor do input do nome do usuário
+        const nome = nomeInput.value;
+        // Obtém o valor do input da mensagem
+        const mensagem = mensagemInput.value;
+        // Verifica se ambos os campos foram preenchidos antes de enviar a mensagem
+        // Verifica se os valores são válidos (não estão em branco)
+        //trim() é um método da linguagem JavaScript que remove os espaços em branco do início e do final de uma string.
+        // emit envia um evento chamado "chat message" com um objeto contendo os valores de nome e mensagem para o servidor.
+        nome.trim() && mensagem.trim() && socket.emit('chat message', { nome, mensagem });
+        // Limpa o input da mensagem
+        mensagemInput.value = '';
+        // Desabilita o input do nome do usuário após a primeira mensagem
+        nomeInput.disabled = true; 
+      });
+
+      // Adiciona um evento de escuta para o evento de mensagem recebido do servidor
+      socket.on('chat message', dados => {
+        // Cria um elemento de lista para exibir a mensagem
+        const lista = document.createElement('li');
+        // Define o texto da mensagem
+        lista.textContent = `${dados.nome}: ${dados.mensagem}`;
+        // Adiciona o elemento de lista à lista de mensagens
+        mensagens.appendChild(lista);
+      });
+      
+    </script>
+  </body>
+</html>
+ 
